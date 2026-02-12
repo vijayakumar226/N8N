@@ -1,0 +1,191 @@
+{
+  "name": "Image to Text OCR",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "image-upload",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "01c163aa-352a-412a-b19d-892a8669360d",
+      "name": "Webhook",
+      "webhookId": "58157ccc-c470-4265-96d5-2fa9d361074b"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ocr.space/parse/image",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "K84396277288957"
+            },
+            {
+              "name": "language",
+              "value": "eng"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2eda9f5d-e856-4526-be18-01e1fb754765",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9917f5f8-4dee-4a62-943f-243cc95d471b",
+              "name": "extracted_text",
+              "value": "={{$json[\"ParsedResults\"][0][\"ParsedText\"]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "bbcd2206-0b41-4282-b4ad-aaa319684d54",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1u3IzrHhlhmX83wqm3sQsmunKiFtTtM8d1R22GarUSQY",
+          "mode": "list",
+          "cachedResultName": "OCR Results",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1u3IzrHhlhmX83wqm3sQsmunKiFtTtM8d1R22GarUSQY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1u3IzrHhlhmX83wqm3sQsmunKiFtTtM8d1R22GarUSQY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Image Name": "={{$binary.data.fileName}}",
+            "Extracted Text": "={{$json[\"extracted_text\"]}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Image Name",
+              "displayName": "Image Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Extracted Text",
+              "displayName": "Extracted Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "2111b28b-4f3a-48ce-ade7-9b9a05abb3bb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DTzd68mhiJFCJCPS",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f83f77f7-7a91-4ff1-991f-e5843c2ba16d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d836cadeb06c830493f15e6db847712a4cb735c42bb12de32956370326c22e1c"
+  },
+  "id": "X3qTKhpDyMIzw9gG",
+  "tags": []
+}
